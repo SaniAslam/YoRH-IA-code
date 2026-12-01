@@ -22,6 +22,18 @@ class ChatController(
     private val messageDAO: MessageDAO,
     private val modeleIADAO: ModeleIADAO
 ) {
+    // Redirection de la page d'accueil vers la connexion
+    @GetMapping("/")
+    fun accueilPrincipal(): String {
+        return "redirect:/login"
+    }
+    // Page de connexion
+    @GetMapping("/login")
+    fun login(model: Model): String {
+        model.addAttribute("pageConnexion", true)
+        return "auth/connexion"
+    }
+
     // Page d'accueil : liste des conversations
     @GetMapping("/chat")
     fun accueil(model: Model): String {
@@ -39,72 +51,67 @@ class ChatController(
         return "utilisateur/chat"
     }
 
+    // Création d'une nouvelle conversation
+    @PostMapping("/conversations")
+    fun creerConversation(
+        @RequestParam prompt: String,
+        @RequestParam idModele: Long
+    ): String {
 
+        // Récupération du modèle sélectionné
+        val modele = modeleIADAO.findById(idModele)
+            .orElseThrow {
+                ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Modèle IA introuvable"
+                )
+            }
 
-// Création d'une nouvelle conversation
-@PostMapping("/conversations")
-fun creerConversation(
-    @RequestParam prompt: String,
-    @RequestParam idModele: Long
-): String {
-
-    // Récupération du modèle sélectionné
-    val modele = modeleIADAO.findById(idModele)
-        .orElseThrow {
-            ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Modèle IA introuvable"
-            )
-        }
-
-    // Création de la conversation
-    val conversation = Conversation(
-        titre = prompt.take(50),
-        dateCreation = LocalDateTime.now(),
-        modeleIA = modele
-    )
-
-    val conversationEnregistree =
-        conversationDAO.save(conversation)
-
-    // Enregistrement du premier message
-    val messageUtilisateur = Message(
-        contenu = prompt,
-        dateCreation = LocalDateTime.now(),
-        typeMessage = TypeMessage.UTILISATEUR,
-        conversation = conversationEnregistree
-    )
-
-    messageDAO.save(messageUtilisateur)
-
-    try {
-        // Sélection automatique du service
-        val iaService = iaServiceFactory.getService(modele)
-
-        // Appel du fournisseur correspondant
-        val reponse = iaService.envoyerPrompt(prompt, modele)
-
-
-        val messageAssistant = Message(
-            contenu = reponse,
+        // Création de la conversation
+        val conversation = Conversation(
+            titre = prompt.take(50),
             dateCreation = LocalDateTime.now(),
-            typeMessage = TypeMessage.ASSISTANT,
+            modeleIA = modele
+        )
+
+        val conversationEnregistree =
+            conversationDAO.save(conversation)
+
+        // Enregistrement du premier message
+        val messageUtilisateur = Message(
+            contenu = prompt,
+            dateCreation = LocalDateTime.now(),
+            typeMessage = TypeMessage.UTILISATEUR,
             conversation = conversationEnregistree
         )
 
-        messageDAO.save(messageAssistant)
+        messageDAO.save(messageUtilisateur)
 
-    } catch (e: Exception) {
-        println("Erreur lors de l’appel au modèle ${modele.nom} : ${e.message}")
+        try {
+            // Sélection automatique du service
+            val iaService = iaServiceFactory.getService(modele)
+
+            // Appel du fournisseur correspondant
+            val reponse = iaService.envoyerPrompt(prompt, modele)
+
+            val messageAssistant = Message(
+                contenu = reponse,
+                dateCreation = LocalDateTime.now(),
+                typeMessage = TypeMessage.ASSISTANT,
+                conversation = conversationEnregistree
+            )
+
+            messageDAO.save(messageAssistant)
+
+        } catch (e: Exception) {
+            println("Erreur lors de l’appel au modèle ${modele.nom} : ${e.message}")
+        }
+
+        conversationEnregistree.dateDerniereModification = LocalDateTime.now()
+        conversationDAO.save(conversationEnregistree)
+
+        return "redirect:/conversations/${conversationEnregistree.id}"
     }
-
-    conversationEnregistree.dateDerniereModification = LocalDateTime.now()
-
-    conversationDAO.save(conversationEnregistree)
-
-    return "redirect:/conversations/${conversationEnregistree.id}"
-}
-
 
     // Affichage d'une conversation
     @GetMapping("/conversations/{id}")
@@ -114,7 +121,9 @@ fun creerConversation(
     ): String {
 
         val conversation = conversationDAO.findById(id)
-            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
+            .orElseThrow {
+                ResponseStatusException(HttpStatus.NOT_FOUND)
+            }
 
         model.addAttribute(
             "conversations",
@@ -129,6 +138,7 @@ fun creerConversation(
 
         return "utilisateur/chat"
     }
+
     // Envoi d'un nouveau message dans une conversation existante
     @PostMapping("/conversations/{id}/messages")
     fun envoyerMessage(
@@ -137,7 +147,9 @@ fun creerConversation(
     ): String {
 
         val conversation = conversationDAO.findById(id)
-            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
+            .orElseThrow {
+                ResponseStatusException(HttpStatus.NOT_FOUND)
+            }
 
         // Enregistrement du message utilisateur
         val messageUtilisateur = Message(
@@ -157,7 +169,6 @@ fun creerConversation(
             // Appel du fournisseur correspondant
             val reponse = iaService.envoyerPrompt(prompt, modele)
 
-
             val messageAssistant = Message(
                 contenu = reponse,
                 dateCreation = LocalDateTime.now(),
@@ -176,6 +187,8 @@ fun creerConversation(
 
         return "redirect:/conversations/$id"
     }
+
+    // Suppression d'une conversation
     @PostMapping("/conversations/{id}/supprimer")
     @Transactional
     fun supprimerConversation(@PathVariable id: Long): String {
@@ -186,7 +199,6 @@ fun creerConversation(
             }
 
         messageDAO.deleteAllByConversation_Id(id)
-
         conversationDAO.delete(conversation)
 
         return "redirect:/chat"

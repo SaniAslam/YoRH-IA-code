@@ -31,34 +31,45 @@
 
             </div>
 
-            <!-- Formulaire -->
-            <form>
+            <!-- Identifiants incorrects -->
+            <div th:if="${param.error}"
+                 class="alert alert-danger"
+                 role="alert">
+                Adresse e-mail ou mot de passe incorrect,
+                ou compte désactivé.
+            </div>
+
+            <!-- Déconnexion réussie -->
+            <div th:if="${param.logout}"
+                 class="alert alert-success"
+                 role="status">
+                Vous avez été déconnecté avec succès.
+            </div>
+
+            <!-- Formulaire de connexion -->
+            <form th:action="@{/login}" method="post">
 
                 <div class="mb-4">
 
-                    <label for="username"
-                           class="form-label">
-
+                    <label for="email" class="form-label">
                         IDENTIFIANT
-
                     </label>
 
-                    <input type="text"
+                    <input type="email"
                            class="form-control yorha-input"
-                           id="username"
-                           name="username"
-                           placeholder="Votre identifiant"
-                           required>
+                           id="email"
+                           name="email"
+                           placeholder="Votre adresse e-mail"
+                           autocomplete="username"
+                           required
+                           autofocus>
 
                 </div>
 
                 <div class="mb-4">
 
-                    <label for="password"
-                           class="form-label">
-
+                    <label for="password" class="form-label">
                         MOT DE PASSE
-
                     </label>
 
                     <input type="password"
@@ -66,15 +77,13 @@
                            id="password"
                            name="password"
                            placeholder="Votre mot de passe"
+                           autocomplete="current-password"
                            required>
 
                 </div>
 
-                <button type="button"
-                        class="btn btn-yorha w-100">
-
+                <button type="submit" class="btn btn-yorha w-100">
                     SE CONNECTER
-
                 </button>
 
             </form>
@@ -92,9 +101,12 @@
             </div>
 
             <p class="security-message text-center mt-4">
-
                 AUTHORIZED PERSONNEL ONLY
+            </p>
 
+            <p class="security-message text-center mt-3">
+                Vous ne possédez pas de compte ?
+                Contactez votre administrateur.
             </p>
 
         </div>

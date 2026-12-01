@@ -936,3 +936,86 @@ h1, h2, .navbar-brand {
         visibility: visible;
     }
 }
+.chat-messages {
+    min-height: 0;
+    height: auto;
+    margin-bottom: 0;
+}
+
+.chat-messages:empty {
+    display: none;
+}
+
+
+/* Profil utilisateur en bas de la sidebar */
+.sidebar-user {
+    margin-top: auto;
+    padding: 15px;
+    border-top: 1px solid rgba(168, 137, 84, 0.3);
+    background-color: #292725;
+}
+
+.sidebar-user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.sidebar-user-avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #A88954;
+    border-radius: 50%;
+    color: #E8DFCC;
+    font-family: 'Cinzel', serif;
+}
+
+.sidebar-user-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sidebar-user-name {
+    color: #E8DFCC;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sidebar-user-email {
+    color: #A89F8C;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #E8DFCC;
+    text-align: left;
+    font-size: 13px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-logout:hover {
+    background: rgba(168, 137, 84, 0.15);
+    color: #A88954;
+    cursor: pointer;
+}

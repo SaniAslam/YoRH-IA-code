@@ -2,14 +2,14 @@
 <!DOCTYPE html>
 <html lang="fr"
       xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{base :: layout('Assistant IA', ~{::main})}">
 
 <body>
 
 <main class="chat-page container-fluid py-4">
 
-    <!-- HISTORIQUE DES CONVERSATIONS -->
-    <!-- HISTORIQUE DES CONVERSATIONS -->
+    <!-- BARRE LATÉRALE : HISTORIQUE -->
     <aside class="conversation-sidebar">
 
         <h3>HISTORIQUE</h3>
@@ -45,7 +45,49 @@
 
         </div>
 
+        <!-- PROFIL UTILISATEUR EN BAS DE LA SIDEBAR -->
+        <div class="sidebar-user"
+             sec:authorize="isAuthenticated()">
+
+            <div class="sidebar-user-info">
+
+                <div class="sidebar-user-avatar">
+                    Y
+                </div>
+
+                <div class="sidebar-user-details">
+
+                    <span class="sidebar-user-name">
+                        Utilisateur connecté
+                    </span>
+
+                    <span class="sidebar-user-email"
+                          sec:authentication="name">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- FORMULAIRE DE DÉCONNEXION -->
+            <form th:action="@{/logout}"
+                  method="post"
+                  class="logout-form">
+
+                <button type="submit"
+                        class="sidebar-logout">
+
+                    <span class="logout-icon">⏻</span>
+                    <span>Déconnexion</span>
+
+                </button>
+
+            </form>
+
+        </div>
+
     </aside>
+
 
     <!-- ZONE PRINCIPALE -->
     <div class="row">
@@ -69,6 +111,7 @@
 
                 </div>
 
+
                 <!-- MESSAGE D'ACCUEIL -->
                 <div th:if="${conversation == null}"
                      class="text-center py-5">
@@ -81,9 +124,11 @@
 
                 </div>
 
+
                 <!-- HISTORIQUE DES MESSAGES -->
                 <section id="chat-messages"
-                         class="chat-messages mb-4">
+                         class="chat-messages mb-4"
+                         th:if="${not #lists.isEmpty(messages)}">
 
                     <div th:each="message : ${messages}"
                          class="message-item"
@@ -104,6 +149,7 @@
 
                             </div>
 
+
                             <!-- MESSAGE ASSISTANT -->
                             <div th:if="${message.typeMessage == T(org.ldv.chat.model.entity.TypeMessage).ASSISTANT}">
 
@@ -122,6 +168,7 @@
                     </div>
 
                 </section>
+
 
                 <!-- FORMULAIRE NOUVELLE CONVERSATION -->
                 <div th:if="${conversation == null}"
@@ -180,6 +227,7 @@
 
                 </div>
 
+
                 <!-- FORMULAIRE CONVERSATION EXISTANTE -->
                 <div th:if="${conversation != null}"
                      class="chat-form-area border-top pt-4">
@@ -187,8 +235,8 @@
                     <div class="selected-model mb-3 d-flex align-items-center gap-2">
 
                         <img th:src="${#strings.toLowerCase(conversation.modeleIA.fourniseurIA.nom) == 'mistral'}
-                    ? @{/img/mistral.png}
-                    : @{/img/gemini.png}"
+                        ? @{/img/mistral.png}
+                        : @{/img/gemini.png}"
                              th:alt="${conversation.modeleIA.fourniseurIA.nom}"
                              width="32"
                              height="32">
@@ -198,6 +246,7 @@
                         </strong>
 
                     </div>
+
 
                     <!-- ENVOI MESSAGE -->
                     <form th:action="@{/conversations/{id}/messages(id=${conversation.id})}"
