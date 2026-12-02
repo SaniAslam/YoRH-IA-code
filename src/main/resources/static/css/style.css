@@ -1019,3 +1019,160 @@ h1, h2, .navbar-brand {
     color: #A88954;
     cursor: pointer;
 }
+
+
+.sidebar-user-role {
+    display: inline-block;
+    margin-top: 5px;
+    color: #A88954;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+
+/* ================================
+   YOHR-IA - ADMINISTRATION MODELES
+================================ */
+
+.admin-modeles {
+    color: #292725;
+    padding-top: 40px;
+    padding-bottom: 50px;
+}
+
+.admin-modeles h1,
+.admin-modeles h2 {
+    font-family: 'Cinzel', serif;
+    color: #292725;
+    letter-spacing: 2px;
+}
+
+.admin-modeles .admin-subtitle {
+    color: #777064;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 1px;
+}
+
+/* Cartes */
+.yorha-admin-card {
+    background: #F4EFE4;
+    border: 1px solid #A88954;
+    border-radius: 2px;
+    box-shadow: 0 5px 18px rgba(41, 39, 37, 0.10);
+    padding: 25px;
+}
+
+/* Tableau */
+.yorha-table {
+    background: #F4EFE4;
+    border: 1px solid #A88954;
+    color: #292725;
+}
+
+.yorha-table thead th {
+    background: #292725;
+    color: #E8DFCC;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    padding: 16px;
+    border-bottom: 2px solid #A88954;
+}
+
+.yorha-table td {
+    padding: 14px;
+    vertical-align: middle;
+    border-color: #D8CCB5;
+}
+
+.yorha-table tbody tr:hover {
+    background: #EAE1D1;
+}
+
+/* Bouton principal */
+.btn-yorha {
+    background: #A88954;
+    color: #292725;
+    border: 1px solid #A88954;
+    border-radius: 0;
+    padding: 10px 20px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.btn-yorha:hover {
+    background: #292725;
+    color: #E8DFCC;
+    border-color: #A88954;
+}
+
+/* Boutons secondaires */
+.btn-yorha-outline {
+    background: transparent;
+    color: #292725;
+    border: 1px solid #A88954;
+    border-radius: 0;
+    padding: 8px 15px;
+    font-family: 'Montserrat', sans-serif;
+    transition: all 0.25s ease;
+}
+
+.btn-yorha-outline:hover {
+    background: #292725;
+    color: #E8DFCC;
+}
+
+/* Bouton suppression */
+.btn-yorha-danger {
+    background: transparent;
+    color: #8D3932;
+    border: 1px solid #8D3932;
+    border-radius: 0;
+    padding: 8px 15px;
+    transition: all 0.25s ease;
+}
+
+.btn-yorha-danger:hover {
+    background: #8D3932;
+    color: #F4EFE4;
+}
+
+/* Formulaires */
+.admin-modeles .form-label {
+    color: #292725;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.admin-modeles .form-control,
+.admin-modeles .form-select {
+    background-color: #F4EFE4;
+    color: #292725;
+    border: 1px solid #B7A783;
+    border-radius: 0;
+    padding: 11px;
+}
+
+.admin-modeles .form-control:focus,
+.admin-modeles .form-select:focus {
+    border-color: #A88954;
+    box-shadow: 0 0 0 0.2rem rgba(168, 137, 84, 0.2);
+}
+
+/* Séparateur décoratif */
+.yorha-separator {
+    width: 90px;
+    height: 2px;
+    background: #A88954;
+    margin: 15px 0 25px;
+}
+
+/* Liens */
+.admin-modeles a {
+    text-decoration: none;
+}

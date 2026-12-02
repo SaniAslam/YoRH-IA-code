@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout('Modifier un modèle IA', ~{::main})}">
+
+<main class="container py-5">
+
+    <div class="mb-4">
+        <h1>Modifier un modèle IA</h1>
+        <div class="yorha-separator"></div>
+        <p class="text-muted">Modifiez les informations du modèle sélectionné.</p>
+    </div>
+
+    <form th:action="@{/admin/modeles-ia/{id}(id=${modele.id})}"
+          method="post">
+
+        <input type="hidden" name="_method" value="PUT">
+
+        <div class="mb-3">
+            <label for="nom" class="form-label">Nom du modèle</label>
+            <input type="text"
+                   id="nom"
+                   name="nom"
+                   class="form-control"
+                   th:value="${modele.nom}"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label for="urlAPI" class="form-label">URL de l'API</label>
+            <input type="url"
+                   id="urlAPI"
+                   name="urlAPI"
+                   class="form-control"
+                   th:value="${modele.urlAPI}"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea id="description"
+                      name="description"
+                      class="form-control"
+                      rows="4"
+                      th:text="${modele.description}"
+                      required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="cheminLogo" class="form-label">Chemin du logo</label>
+            <input type="text"
+                   id="cheminLogo"
+                   name="cheminLogo"
+                   class="form-control"
+                   th:value="${modele.cheminLogo}"
+                   required>
+        </div>
+
+        <div class="mb-4">
+            <label for="fournisseurId" class="form-label">Fournisseur IA</label>
+
+            <select id="fournisseurId"
+                    name="fournisseurId"
+                    class="form-select"
+                    required>
+
+                <option th:each="fournisseur : ${fournisseurs}"
+                        th:value="${fournisseur.id}"
+                        th:text="${fournisseur.nom}"
+                        th:selected="${fournisseur.id == modele.fourniseurIA.id}">
+                </option>
+
+            </select>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-yorha">
+                Enregistrer les modifications
+            </button>
+
+            <a th:href="@{/admin/modeles-ia}"
+               class="btn btn-outline-secondary">
+                Annuler
+            </a>
+        </div>
+
+    </form>
+
+</main>
+</html>

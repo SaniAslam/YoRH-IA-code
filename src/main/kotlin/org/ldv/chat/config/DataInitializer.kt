@@ -97,9 +97,10 @@ class DataInitializer(
         val roleAdmin = roleDAO.findAll().first { it.nomLogique == "ROLE_ADMIN" }
         val roleUser = roleDAO.findAll().first { it.nomLogique == "ROLE_USER" }
 
-// Les utilisateurs
-        val utilisateurs = utilisateurDAO.findAll()
-        if (utilisateurs.isEmpty()) {
+
+        // Création indépendante des comptes utilisateurs
+
+        if (!utilisateurDAO.existsByEmailIgnoreCase("admin@email.com")) {
             utilisateurDAO.save(
                 Utilisateur(
                     prenom = "Admin",
@@ -109,18 +110,18 @@ class DataInitializer(
                     role = roleAdmin
                 )
             )
-            // Création du compte utilisateur s'il n'existe pas
-            if (!utilisateurDAO.existsByEmailIgnoreCase("guest@email.com")) {
+        }
 
-                utilisateurDAO.save(
-                    Utilisateur(
-                        nom = "User",
-                        prenom = "Guest",
-                        email = "guest@email.com",
-                        motDePasse = passwordEncoder.encode("user123")!!,
-                        role = roleUser
-                    )
-                )}
+        if (!utilisateurDAO.existsByEmailIgnoreCase("guest@email.com")) {
+            utilisateurDAO.save(
+                Utilisateur(
+                    prenom = "Guest",
+                    nom = "User",
+                    email = "guest@email.com",
+                    motDePasse = passwordEncoder.encode("user123")!!,
+                    role = roleUser
+                )
+            )
         }
     }
 }

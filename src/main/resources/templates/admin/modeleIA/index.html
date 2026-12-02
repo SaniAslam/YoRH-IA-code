@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout('Gestion des modèles IA', ~{::main})}">
+
+<main class="container admin-modeles">
+
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <p class="admin-subtitle mb-2">YOHR-IA // SYSTEM ADMINISTRATION</p>
+            <h1 class="mb-2">Gestion des modèles IA</h1>
+            <div class="yorha-separator"></div>
+            <p class="admin-subtitle">
+                Administration et gestion des unités d'intelligence artificielle.
+            </p>
+        </div>
+
+        <a th:href="@{/admin/modeles-ia/create}"
+           class="btn btn-yorha">
+            + Ajouter un modèle
+        </a>
+
+    </div>
+
+    <!-- Messages de confirmation -->
+    <div th:if="${success}"
+         class="alert alert-success rounded-0"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error}"
+         class="alert alert-danger rounded-0"
+         th:text="${error}">
+    </div>
+
+    <!-- Tableau des modèles -->
+    <div class="yorha-admin-card p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle yorha-table mb-0">
+
+                <thead>
+                <tr>
+                    <th>Logo</th>
+                    <th>Nom du modèle</th>
+                    <th>Fournisseur</th>
+                    <th>Description</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="modele : ${modeles}">
+
+                    <!-- Logo -->
+                    <td>
+                        <img th:if="${modele.cheminLogo != null and !modele.cheminLogo.isEmpty()}"
+                             th:src="${modele.cheminLogo}"
+                             alt="Logo du modèle"
+                             style="width: 45px; height: 45px; object-fit: contain;">
+
+                        <span th:unless="${modele.cheminLogo != null and !modele.cheminLogo.isEmpty()}"
+                              class="text-muted">
+                            —
+                        </span>
+                    </td>
+
+                    <!-- Nom -->
+                    <td>
+                        <strong th:text="${modele.nom}">
+                            Nom du modèle
+                        </strong>
+                    </td>
+
+                    <!-- Fournisseur -->
+                    <td th:text="${modele.fourniseurIA.nom}">
+                        Fournisseur
+                    </td>
+
+                    <!-- Description -->
+                    <td>
+                        <span th:text="${modele.description}"
+                              style="display: inline-block; max-width: 250px;">
+                            Description du modèle
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td>
+                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+                            <a th:href="@{/admin/modeles-ia/{id}(id=${modele.id})}"
+                               class="btn btn-sm btn-yorha-outline">
+                                Voir
+                            </a>
+
+                            <a th:href="@{/admin/modeles-ia/{id}/edit(id=${modele.id})}"
+                               class="btn btn-sm btn-yorha-outline">
+                                Modifier
+                            </a>
+
+                            <form th:action="@{/admin/modeles-ia/{id}(id=${modele.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Confirmer la suppression de ce modèle IA ?');">
+
+                                <input type="hidden" name="_method" value="DELETE">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-yorha-danger">
+                                    Supprimer
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                <!-- Aucun modèle -->
+                <tr th:if="${#lists.isEmpty(modeles)}">
+                    <td colspan="5" class="text-center py-5">
+
+                        <p class="mb-2"
+                           style="font-family: 'Cinzel', serif; letter-spacing: 1px;">
+                            AUCUNE UNITÉ ENREGISTRÉE
+                        </p>
+
+                        <p class="text-muted mb-0">
+                            Aucun modèle IA n'est actuellement disponible dans le système.
+                        </p>
+
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Pied de page -->
+    <div class="text-end mt-3">
+        <small class="admin-subtitle">
+            YOHR-IA // ANDROID MANAGEMENT SYSTEM
+        </small>
+    </div>
+
+</main>
+</html>

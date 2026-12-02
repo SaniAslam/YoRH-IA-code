@@ -1,11 +1,15 @@
+
 package org.ldv.chat.controller
 
 import org.ldv.chat.model.dao.ConversationDAO
 import org.ldv.chat.model.dao.MessageDAO
 import org.ldv.chat.model.dao.ModeleIADAO
+import org.ldv.chat.model.dao.UtilisateurDAO
 import org.ldv.chat.model.entity.*
 import org.ldv.chat.service.IAServiceFactory
 import org.springframework.http.HttpStatus
+import org.springframework.security.core.Authentication
+import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
@@ -13,20 +17,30 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.server.ResponseStatusException
-import java.time.LocalDateTime
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
+
 @Controller
 class ChatController(
     private val iaServiceFactory: IAServiceFactory,
     private val conversationDAO: ConversationDAO,
     private val messageDAO: MessageDAO,
-    private val modeleIADAO: ModeleIADAO
+    private val modeleIADAO: ModeleIADAO,
+    private val utilisateurDAO: UtilisateurDAO
 ) {
+
+    // Récupération de l'utilisateur connecté
+    private fun getUtilisateurConnecte(authentication: Authentication): Utilisateur {
+        return utilisateurDAO.findByEmailIgnoreCase(authentication.name)
+            ?: throw UsernameNotFoundException("Utilisateur introuvable")
+    }
+
     // Redirection de la page d'accueil vers la connexion
     @GetMapping("/")
     fun accueilPrincipal(): String {
         return "redirect:/login"
     }
+
     // Page de connexion
     @GetMapping("/login")
     fun login(model: Model): String {
@@ -34,18 +48,22 @@ class ChatController(
         return "auth/connexion"
     }
 
-    // Page d'accueil : liste des conversations
+    // Page d'accueil : liste des conversations de l'utilisateur connecté
     @GetMapping("/chat")
-    fun accueil(model: Model): String {
+    fun accueil(
+        model: Model,
+        authentication: Authentication
+    ): String {
 
-        // Retire la conversation courante
+        val utilisateur = getUtilisateurConnecte(authentication)
+
         model.addAttribute("conversation", null)
-
+        model.addAttribute("utilisateur", utilisateur)
         model.addAttribute("modeles", modeleIADAO.findAll())
         model.addAttribute("messages", emptyList<Message>())
         model.addAttribute(
             "conversations",
-            conversationDAO.findAllByOrderByDateDerniereModificationDesc()
+            conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur)
         )
 
         return "utilisateur/chat"
@@ -55,10 +73,12 @@ class ChatController(
     @PostMapping("/conversations")
     fun creerConversation(
         @RequestParam prompt: String,
-        @RequestParam idModele: Long
+        @RequestParam idModele: Long,
+        authentication: Authentication
     ): String {
 
-        // Récupération du modèle sélectionné
+        val utilisateur = getUtilisateurConnecte(authentication)
+
         val modele = modeleIADAO.findById(idModele)
             .orElseThrow {
                 ResponseStatusException(
@@ -67,17 +87,15 @@ class ChatController(
                 )
             }
 
-        // Création de la conversation
         val conversation = Conversation(
             titre = prompt.take(50),
             dateCreation = LocalDateTime.now(),
-            modeleIA = modele
+            modeleIA = modele,
+            utilisateur = utilisateur
         )
 
-        val conversationEnregistree =
-            conversationDAO.save(conversation)
+        val conversationEnregistree = conversationDAO.save(conversation)
 
-        // Enregistrement du premier message
         val messageUtilisateur = Message(
             contenu = prompt,
             dateCreation = LocalDateTime.now(),
@@ -88,10 +106,7 @@ class ChatController(
         messageDAO.save(messageUtilisateur)
 
         try {
-            // Sélection automatique du service
             val iaService = iaServiceFactory.getService(modele)
-
-            // Appel du fournisseur correspondant
             val reponse = iaService.envoyerPrompt(prompt, modele)
 
             val messageAssistant = Message(
@@ -113,21 +128,24 @@ class ChatController(
         return "redirect:/conversations/${conversationEnregistree.id}"
     }
 
-    // Affichage d'une conversation
+    // Affichage d'une conversation appartenant à l'utilisateur connecté
     @GetMapping("/conversations/{id}")
     fun afficherConversation(
         @PathVariable id: Long,
-        model: Model
+        model: Model,
+        authentication: Authentication
     ): String {
 
-        val conversation = conversationDAO.findById(id)
-            .orElseThrow {
-                ResponseStatusException(HttpStatus.NOT_FOUND)
-            }
+        val utilisateur = getUtilisateurConnecte(authentication)
 
+        val conversation = conversationDAO.findByIdAndUtilisateur(id, utilisateur)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+
+        model.addAttribute("utilisateur", utilisateur)
+        model.addAttribute("modeles", modeleIADAO.findAll())
         model.addAttribute(
             "conversations",
-            conversationDAO.findAllByOrderByDateDerniereModificationDesc()
+            conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur)
         )
 
         model.addAttribute("conversation", conversation)
@@ -139,19 +157,19 @@ class ChatController(
         return "utilisateur/chat"
     }
 
-    // Envoi d'un nouveau message dans une conversation existante
+    // Envoi d'un message dans une conversation appartenant à l'utilisateur connecté
     @PostMapping("/conversations/{id}/messages")
     fun envoyerMessage(
         @PathVariable id: Long,
-        @RequestParam prompt: String
+        @RequestParam prompt: String,
+        authentication: Authentication
     ): String {
 
-        val conversation = conversationDAO.findById(id)
-            .orElseThrow {
-                ResponseStatusException(HttpStatus.NOT_FOUND)
-            }
+        val utilisateur = getUtilisateurConnecte(authentication)
 
-        // Enregistrement du message utilisateur
+        val conversation = conversationDAO.findByIdAndUtilisateur(id, utilisateur)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
+
         val messageUtilisateur = Message(
             contenu = prompt,
             dateCreation = LocalDateTime.now(),
@@ -163,10 +181,7 @@ class ChatController(
 
         try {
             val modele = conversation.modeleIA!!
-            // Sélection automatique du service
             val iaService = iaServiceFactory.getService(modele)
-
-            // Appel du fournisseur correspondant
             val reponse = iaService.envoyerPrompt(prompt, modele)
 
             val messageAssistant = Message(
@@ -188,15 +203,18 @@ class ChatController(
         return "redirect:/conversations/$id"
     }
 
-    // Suppression d'une conversation
+    // Suppression d'une conversation appartenant à l'utilisateur connecté
     @PostMapping("/conversations/{id}/supprimer")
     @Transactional
-    fun supprimerConversation(@PathVariable id: Long): String {
+    fun supprimerConversation(
+        @PathVariable id: Long,
+        authentication: Authentication
+    ): String {
 
-        val conversation = conversationDAO.findById(id)
-            .orElseThrow {
-                ResponseStatusException(HttpStatus.NOT_FOUND)
-            }
+        val utilisateur = getUtilisateurConnecte(authentication)
+
+        val conversation = conversationDAO.findByIdAndUtilisateur(id, utilisateur)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND)
 
         messageDAO.deleteAllByConversation_Id(id)
         conversationDAO.delete(conversation)

@@ -1,3 +1,4 @@
+
 package org.ldv.chat.model.entity
 
 import jakarta.persistence.*
@@ -27,5 +28,9 @@ class Conversation(
     var modeleIA: ModeleIA? = null,
 
     @OneToMany(mappedBy = "conversation", fetch = FetchType.LAZY)
-    var messages: MutableList<Message> = mutableListOf()
+    var messages: MutableList<Message> = mutableListOf(),
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "utilisateur_id", nullable = false)
+    var utilisateur: Utilisateur
 )

@@ -46,30 +46,33 @@
         </div>
 
         <!-- PROFIL UTILISATEUR EN BAS DE LA SIDEBAR -->
-        <div class="sidebar-user"
-             sec:authorize="isAuthenticated()">
 
+        <div class="sidebar-user" sec:authorize="isAuthenticated()">
             <div class="sidebar-user-info">
-
-                <div class="sidebar-user-avatar">
-                    Y
-                </div>
+                <div class="sidebar-user-avatar"
+                     th:text="${utilisateur.prenom.substring(0,1)}">Y</div>
 
                 <div class="sidebar-user-details">
-
-                    <span class="sidebar-user-name">
-                        Utilisateur connecté
-                    </span>
+            <span class="sidebar-user-name"
+                  th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">
+                Nom utilisateur
+            </span>
 
                     <span class="sidebar-user-email"
-                          sec:authentication="name">
-                    </span>
+                          th:text="${utilisateur.email}">
+                email@example.com
+            </span>
 
+                    <span class="sidebar-user-role"
+                          th:text="${utilisateur.role.nom}">
+                Utilisateur
+            </span>
                 </div>
-
             </div>
+        </div>
 
-            <!-- FORMULAIRE DE DÉCONNEXION -->
+
+        <!-- FORMULAIRE DE DÉCONNEXION -->
             <form th:action="@{/logout}"
                   method="post"
                   class="logout-form">
@@ -170,6 +173,7 @@
                 </section>
 
 
+
                 <!-- FORMULAIRE NOUVELLE CONVERSATION -->
                 <div th:if="${conversation == null}"
                      class="chat-form-area border-top pt-4">
@@ -187,9 +191,7 @@
                                     class="form-select"
                                     required>
 
-                                <option value=""
-                                        disabled
-                                        selected>
+                                <option value="" disabled selected>
                                     Choisir un modèle IA
                                 </option>
 
@@ -212,21 +214,19 @@
                                       class="form-control"
                                       rows="3"
                                       placeholder="Écrivez votre question..."
+                                      onkeydown="if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); this.form.requestSubmit(); }"
                                       required></textarea>
 
                         </div>
 
                         <button type="submit"
                                 class="btn btn-yorha w-100">
-
                             ENVOYER LA COMMANDE
-
                         </button>
 
                     </form>
 
                 </div>
-
 
                 <!-- FORMULAIRE CONVERSATION EXISTANTE -->
                 <div th:if="${conversation != null}"

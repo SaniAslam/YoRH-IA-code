@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout('Détails du modèle IA', ~{::main})}">
+
+<main class="container admin-modeles">
+
+    <div class="mb-4">
+        <h1>Détails du modèle IA</h1>
+        <div class="yorha-separator"></div>
+        <p class="text-muted">Informations du modèle sélectionné.</p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="text-center mb-4"
+                 th:if="${modele.cheminLogo != null and !modele.cheminLogo.isEmpty()}">
+                <img th:src="${modele.cheminLogo}"
+                     th:alt="'Logo de ' + ${modele.nom}"
+                     style="max-width: 120px; max-height: 120px; object-fit: contain;">
+            </div>
+
+            <h2 class="h4 mb-3" th:text="${modele.nom}">Nom du modèle</h2>
+
+            <p>
+                <strong>Fournisseur :</strong>
+                <span th:text="${modele.fourniseurIA.nom}">Fournisseur</span>
+            </p>
+
+            <p>
+                <strong>URL de l'API :</strong>
+                <span th:text="${modele.urlAPI}">URL</span>
+            </p>
+
+            <p>
+                <strong>Description :</strong>
+            </p>
+            <p th:text="${modele.description}">Description du modèle</p>
+
+            <p>
+                <strong>Chemin du logo :</strong>
+                <span th:text="${modele.cheminLogo}">Logo</span>
+            </p>
+
+            <div class="d-flex gap-2 mt-4">
+
+                <a th:href="@{/admin/modeles-ia/{id}/edit(id=${modele.id})}"
+                   class="btn btn-yorha">
+                    Modifier
+                </a>
+
+                <a th:href="@{/admin/modeles-ia}"
+                   class="btn btn-outline-secondary">
+                    Retour
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+</html>

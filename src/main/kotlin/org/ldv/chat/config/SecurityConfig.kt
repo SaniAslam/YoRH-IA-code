@@ -41,10 +41,8 @@ class SecurityConfig {
                         "/vendor/**",
                         "/favicon.ico"
                     ).permitAll()
-
                     .requestMatchers("/admin/**")
                     .hasRole("ADMIN")
-
                     .anyRequest()
                     .authenticated()
             }
