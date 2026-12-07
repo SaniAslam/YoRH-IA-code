@@ -1,7 +1,7 @@
 # YoRH-IA
 
 <p align="center">
-  <img src="src/main/resources/static/img/logo.png" alt="Logo YoRH-IA" width="130">
+  <img src="src/main/resources/static/img/logo.ico" alt="Logo YoRH-IA" width="130">
 </p>
 
 <h3 align="center">Votre espace de discussion avec l'intelligence artificielle</h3>
